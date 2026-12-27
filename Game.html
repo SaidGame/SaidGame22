@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расчисти двор</title>
+<style>
+body{margin:0;background:#23466b;color:#fff;font:bold 20px sans-serif;text-align:center}
+canvas{display:block;margin:auto;max-width:100%;touch-action:none;background:#5b4a3a}
+button{font:bold 18px sans-serif;padding:10px 24px;margin:12px;border:0;border-radius:20px}
+</style>
+</head>
+<body>
+<p id="t">Води пальцем и чисти снег</p>
+<canvas id="c" width="360" height="480"></canvas>
+<button onclick="start()">Заново</button>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),t=document.getElementById('t');
+let down=false,done=false,begin=0;
+function start(){x.globalCompositeOperation='source-over';x.fillStyle='#eef7ff';x.fillRect(0,0,360,480);done=false;begin=0;t.textContent='Води пальцем и чисти снег'}
+function clean(e){
+ if(!down||done)return;
+ if(!begin)begin=Date.now();
+ const r=c.getBoundingClientRect();
+ x.globalCompositeOperation='destination-out';
+ x.beginPath();x.arc((e.clientX-r.left)*360/r.width,(e.clientY-r.top)*480/r.height,28,0,7);x.fill();
+ const d=x.getImageData(0,0,360,480).data;
+ let left=0,all=0;
+ for(let i=3;i<d.length;i+=400){all++;if(d[i]>0)left++}
+ const p=Math.round(100-left/all*100);
+ t.textContent='Расчищено: '+p+'%';
+ if(p>=95){done=true;t.textContent='Двор чистый! Время: '+Math.round((Date.now()-begin)/1000)+' сек.'}
+}
+c.onpointerdown=e=>{down=true;clean(e)};
+c.onpointermove=clean;
+onpointerup=onpointercancel=()=>down=false;
+start();
+</script>
+</body>
+</html>
